@@ -15,14 +15,37 @@
   </header>
   <main id="inicio">
     <section class="hero">
-      <div class="hero-copy"><p class="eyebrow">TU SALA DE JUEGOS RETRO</p><h1>De los 8 bits<br>al mundo <span class="gradient">3D.</span></h1><p class="intro">Una única web para organizar y jugar a tus consolas favoritas. Selecciona un sistema, carga un juego y disfruta desde el navegador.</p><a class="primary" href="#consolas">Explorar consolas <span>→</span></a><p class="fine">Los juegos no vienen incluidos. Usa copias de juegos que tengas derecho a utilizar.</p></div>
+      <div class="hero-copy"><p class="eyebrow">TU SALA DE JUEGOS RETRO</p><h1>De los 8 bits<br>al mundo <span class="gradient">3D.</span></h1><p class="intro">Una única web para organizar y jugar a tus consolas favoritas. Selecciona un sistema, carga un juego o importa una biblioteca ZIP y disfruta desde el navegador.</p><a class="primary" href="#consolas">Explorar consolas <span>→</span></a><p class="fine">Los juegos se abren localmente en tu navegador.</p></div>
       <div class="hero-art" aria-label="Ilustración de consolas retro"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="console-card card-back">16-BIT <b>◈</b></div><div class="console-card card-front"><div class="screen"><span>ALL-EMU</span><b>PRESS START</b></div><div class="controls"><i></i><i></i><i></i><i></i><strong>＋</strong></div></div><span class="pixel p1"></span><span class="pixel p2"></span><span class="pixel p3"></span></div>
     </section>
     <section id="consolas" class="section"><div class="section-heading"><div><p class="eyebrow">BIBLIOTECA DE SISTEMAS</p><h2>Elige tu consola</h2></div><p class="muted">De NES a Nintendo 3DS</p></div><div id="systems" class="systems-grid"></div></section>
-    <section id="jugador" class="player-section"><div class="section-heading"><div><p class="eyebrow">ZONA DE JUEGO</p><h2 id="player-title">Jugador</h2></div><span id="engine-status" class="status">Esperando un juego</span></div><div class="player-shell"><div class="player-toolbar"><span id="selected-system">Selecciona una consola</span><label class="file-button" for="rom-file">Cargar ROM</label><input id="rom-file" type="file" hidden /></div><div id="game" class="game-screen"><div class="empty-state"><div class="empty-icon">▶</div><h3>Tu próxima partida empieza aquí</h3><p>Elige un sistema y carga un archivo de juego compatible.</p></div></div><div class="player-footer"><span id="file-name">Ningún archivo seleccionado</span><span>Los archivos se procesan en tu dispositivo</span></div></div><div class="control-panel"><div><p class="eyebrow">CONTROLES</p><h3>Cómo jugar</h3><p id="control-hint">Carga un juego para activar el perfil de controles.</p></div><div class="control-keys"><span>Direcciones <b>↑ ↓ ← →</b></span><span>Acción <b>X / Z</b></span><span>Start <b>Enter</b></span><span>Select <b>Shift</b></span></div><p class="control-tip">En móvil, usa el botón Gamepad de la barra del emulador para mostrar los controles táctiles. También puedes conectar un mando Bluetooth o USB.</p></div><p class="notice"><b>Compatibilidad:</b> esta primera versión prepara la interfaz y la carga local. El motor de emulación se conectará por sistema; NES, SNES, Game Boy, GBA y Nintendo DS son objetivos web razonables. Nintendo 3DS requiere un núcleo específico y mucha potencia, y no está garantizada en todos los móviles.</p></section>
-    <section id="ayuda" class="help-grid"><article><span>01</span><h3>Selecciona el sistema</h3><p>Abre una consola en la biblioteca para preparar el jugador.</p></article><article><span>02</span><h3>Carga tu juego</h3><p>Selecciona un archivo compatible desde tu dispositivo. No se sube a ningún servidor.</p></article><article><span>03</span><h3>Juega y configura</h3><p>Cuando el motor esté disponible, aquí aparecerán los controles y ajustes del emulador.</p></article></section>
+    <section id="jugador" class="player-section">
+      <div class="section-heading"><div><p class="eyebrow">ZONA DE JUEGO</p><h2 id="player-title">Jugador</h2></div><span id="engine-status" class="status">Esperando un juego</span></div>
+      <div class="player-shell">
+        <div class="player-toolbar">
+          <span id="selected-system">Selecciona una consola</span>
+          <div class="player-actions">
+            <label class="file-button" for="rom-file">Cargar juego</label><input id="rom-file" type="file" accept=".nes,.unf,.unif,.fds,.sfc,.smc,.fig,.swc,.gd3,.gd7,.dx2,.bsx,.gb,.gbc,.gba,.n64,.z64,.nds,.3ds,.cci,.cxi,.cia,.app,.zip" hidden />
+            <label class="file-button secondary-button" for="zip-file">Importar ZIP</label><input id="zip-file" type="file" accept=".zip,application/zip" hidden />
+          </div>
+        </div>
+        <div id="game" class="game-screen"><div class="empty-state"><div class="empty-icon">▶</div><h3>Tu próxima partida empieza aquí</h3><p>Elige un sistema y carga un juego compatible o importa un ZIP.</p></div></div>
+        <div class="player-footer"><span id="file-name">Ningún archivo seleccionado</span><span>Los archivos se procesan en tu dispositivo</span></div>
+      </div>
+      <section id="zip-library" class="zip-library" hidden>
+        <div class="library-heading"><div><p class="eyebrow">BIBLIOTECA IMPORTADA</p><h3>Juegos del ZIP</h3></div><span id="archive-status" class="muted"></span></div>
+        <div id="zip-games" class="archive-games"></div>
+      </section>
+      <div class="control-panel">
+        <div><p class="eyebrow">CONTROLES</p><h3>Cómo jugar</h3><p id="control-hint">Carga un juego para activar el perfil de controles.</p></div>
+        <div class="control-keys"><span>Direcciones <b>↑ ↓ ← →</b></span><span>Botones <b>Z / X</b></span><span>Botones extra <b>A / S · Q / E</b></span><span>Start <b>Enter</b></span><span>Select <b>V</b></span></div>
+        <p class="control-tip">En móvil, abre el botón Gamepad de la barra del emulador para mostrar los controles táctiles. También puedes conectar un mando Bluetooth o USB.</p>
+      </div>
+      <p class="notice"><b>Compatibilidad:</b> NES, SNES, Game Boy, GBA, N64 y DS usan núcleos web de EmulatorJS. Nintendo 3DS usa Azahar y requiere SharedArrayBuffer, aislamiento COOP/COEP y un dispositivo suficientemente potente. Si el alojamiento no ofrece esos requisitos, 3DS no podrá iniciarse.</p>
+    </section>
+    <section id="ayuda" class="help-grid"><article><span>01</span><h3>Selecciona el sistema</h3><p>Abre una consola en la biblioteca para preparar el jugador.</p></article><article><span>02</span><h3>Carga o importa</h3><p>Abre un juego individual o importa un ZIP para ver todos los archivos compatibles.</p></article><article><span>03</span><h3>Juega y configura</h3><p>Usa controles táctiles, teclado o mando; configura pantalla, volumen y estados desde la barra del emulador.</p></article></section>
   </main>
-  <footer><span>ALL-EMU</span><span>Proyecto independiente · No incluye ROMs ni BIOS</span></footer>
+  <footer><span>ALL-EMU</span><span>Proyecto independiente · Los archivos de juego no se suben al servidor</span></footer>
   <script src="app.js"></script>
 </body>
 </html>
