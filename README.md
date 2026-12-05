@@ -17,8 +17,8 @@ Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 - Carga de juegos individuales desde el dispositivo.
 - Importación de archivos ZIP y listado de los juegos compatibles encontrados.
 - Extracción de cada juego del ZIP solo cuando se selecciona.
-- Perfiles de controles táctiles para NES, SNES, Game Boy, GBA y N64.
-- Controles de teclado, mando físico, pantalla completa, volumen y estados mediante EmulatorJS.
+- Controles táctiles nativos de EmulatorJS adaptados a cada consola, incluido el stick analógico y la cruceta C de N64.
+- Controles de teclado, mando físico, pantalla completa, volumen y estados mediante EmulatorJS. DS y 3DS usan el esquema de botones compatible con sus controles principales.
 - Los archivos seleccionados se procesan localmente en el navegador.
 
 ## Ejecutar
