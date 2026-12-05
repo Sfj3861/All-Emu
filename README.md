@@ -14,8 +14,10 @@ Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 
 ## Funciones
 
-- Carga de juegos individuales desde el dispositivo.
-- Importación de archivos ZIP locales y listado de los juegos compatibles encontrados.
+- Carga de juegos individuales desde el dispositivo o arrastrándolos al reproductor.
+- Reinicio y cierre de la sesión actual sin recargar la web.
+- Identificador estable por juego para separar sus datos guardados.
+- Importación de archivos ZIP locales, listado de juegos y búsqueda por nombre o consola.
 - Carga opcional de un ZIP publicado junto a la web en la ruta games.zip.
 - Extracción de cada juego del ZIP solo cuando se selecciona.
 - Controles táctiles nativos de EmulatorJS adaptados a cada consola, incluido el stick analógico y la cruceta C de N64.
@@ -53,4 +55,4 @@ Si el navegador no expone crossOriginIsolated y SharedArrayBuffer, All-Emu detie
 
 ## Estado
 
-La interfaz, carga local, importación ZIP, detección de extensiones, perfiles de controles y comprobación previa del requisito de 3DS están implementados. Aún hay que probar los juegos y los controles en navegadores y dispositivos reales. La compatibilidad depende del core, el archivo, el navegador y la potencia del dispositivo.
+La interfaz, carga local, importación ZIP, búsqueda en biblioteca, controles nativos, cierre y reinicio de sesiones, arrastrar y soltar, y comprobación previa del requisito de 3DS están implementados. Aún hay que probar los juegos y los controles en navegadores y dispositivos reales. La compatibilidad depende del core, el archivo, el navegador y la potencia del dispositivo.
