@@ -28,11 +28,11 @@ Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 
 Es una web estática. Abre index.html desde un servidor HTTP/HTTPS o activa GitHub Pages desde Settings → Pages → Deploy from a branch → main → /(root).
 
-EmulatorJS se carga bajo demanda desde su CDN oficial. La primera carga requiere conexión a Internet. JSZip se descarga únicamente cuando se importa un ZIP. Para publicar una biblioteca fija, coloca el archivo con el nombre games.zip en la raíz del sitio y pulsa Cargar ZIP publicado.
+EmulatorJS se carga bajo demanda desde su CDN oficial. NES, SNES, GB, GBA, N64 y DS usan el canal stable. 3DS usa el canal nightly porque el núcleo Azahar todavía no aparece en el índice del canal stable; esa versión puede cambiar y ser menos estable. La primera carga requiere conexión a Internet. JSZip se descarga únicamente cuando se importa un ZIP. Para publicar una biblioteca fija, coloca el archivo con el nombre games.zip en la raíz del sitio y pulsa Cargar ZIP publicado.
 
 ## Requisito especial de Nintendo 3DS
 
-El núcleo Azahar de EmulatorJS requiere EJS_threads = true. EmulatorJS indica que los hilos necesitan SharedArrayBuffer, disponible cuando el servidor proporciona:
+El núcleo Azahar de EmulatorJS se carga desde nightly y requiere EJS_threads = true. EmulatorJS indica que los hilos necesitan SharedArrayBuffer, disponible cuando el servidor proporciona:
 
 - Cross-Origin-Opener-Policy: same-origin
 - Cross-Origin-Embedder-Policy: require-corp
