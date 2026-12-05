@@ -15,11 +15,17 @@ let selected = systems[0];
 let currentObjectUrl = null;
 let archiveEntries = [];
 let zipLoaderPromise = null;
+let currentGameFile = null;
+let currentSystem = null;
+let sessionId = 0;
 const systemsEl = document.querySelector('#systems');
 const gameEl = document.querySelector('#game');
 const fileInput = document.querySelector('#rom-file');
 const zipInput = document.querySelector('#zip-file');
 const publishedZipButton = document.querySelector('#published-zip');
+const restartButton = document.querySelector('#restart-game');
+const closeButton = document.querySelector('#close-game');
+const archiveSearch = document.querySelector('#archive-search');
 
 function renderSystems(){
  systemsEl.innerHTML = systems.map(s=>'<button class="system-card '+(selected.id===s.id?'active':'')+'" data-id="'+s.id+'" style="--glow:'+s.color+'"><span class="system-icon">'+s.icon+'</span><strong>'+s.name+'</strong><small>'+s.short+'</small><span class="gen">'+s.gen+'</span></button>').join('');
@@ -27,7 +33,10 @@ function renderSystems(){
 }
 function selectSystem(id){
  selected=systems.find(s=>s.id===id)||systems[0];
- renderSystems();
+ restartButton.addEventListener('click',restartCurrentGame);
+closeButton.addEventListener('click',()=>stopCurrentGame(false));
+archiveSearch.addEventListener('input',renderArchiveLibrary);
+renderSystems();
  document.querySelector('#player-title').textContent=selected.name;
  document.querySelector('#selected-system').textContent=selected.name;
  document.querySelector('#engine-status').textContent='Sistema seleccionado · Carga un juego';
@@ -66,7 +75,17 @@ function renderArchiveLibrary(){
  list.replaceChildren();
  section.hidden=archiveEntries.length===0;
  if(!archiveEntries.length)return;
- archiveEntries.forEach((item,index)=>{
+ const query=(archiveSearch.value||'').trim().toLocaleLowerCase('es');
+ const visible=archiveEntries
+  .map((item,index)=>({item,index}))
+  .filter(({item})=>!query||item.name.toLocaleLowerCase('es').includes(query)||item.system.name.toLocaleLowerCase('es').includes(query))
+  .sort((a,b)=>a.item.name.localeCompare(b.item.name,'es',{sensitivity:'base'}));
+ if(!visible.length){
+  const empty=document.createElement('p');
+  empty.className='archive-empty';
+  empty.textContent='No hay juegos que coincidan con la búsqueda.';
+  list.appendChild(empty);
+ }else visible.forEach(({item,index})=>{
   const button=document.createElement('button');
   button.className='archive-game';
   const name=document.createElement('strong');
@@ -77,7 +96,7 @@ function renderArchiveLibrary(){
   button.addEventListener('click',()=>launchArchiveEntry(index,button));
   list.appendChild(button);
  });
- status.textContent=archiveEntries.length+' juego(s) encontrados';
+ status.textContent=visible.length+' de '+archiveEntries.length+' juego(s)';
 }
 function formatBytes(bytes){
  if(!Number.isFinite(bytes)||bytes<=0)return 'Tamaño desconocido';
@@ -182,16 +201,78 @@ function setDefaultKeyboardControls(){
   13:{value:'r',value2:'RIGHT_BOTTOM_SHOULDER'}
  },1:{},2:{},3:{}};
 }
-function bootGame(file,system){
+function createGameId(system,file){
+ const source=system.id+'::'+file.name;
+ let hash=2166136261;
+ for(let i=0;i<source.length;i++){
+  hash^=source.charCodeAt(i);
+  hash=Math.imul(hash,16777619);
+ }
+ return (hash>>>0)||1;
+}
+function setSessionButtons(enabled){
+ restartButton.disabled=!enabled;
+ closeButton.disabled=!enabled;
+}
+function showIdlePlayer(title='Tu próxima partida empieza aquí',message='Elige un sistema y carga un juego compatible o importa un ZIP.'){
+ gameEl.innerHTML='<div class="empty-state"><div class="empty-icon">▶</div><h3></h3><p></p></div>';
+ gameEl.querySelector('h3').textContent=title;
+ gameEl.querySelector('p').textContent=message;
+}
+async function stopCurrentGame(silent=false){
+ const token=++sessionId;
+ const oldUrl=currentObjectUrl;
+ try{
+  if(typeof window.EJS_terminate==='function')await Promise.resolve(window.EJS_terminate());
+ }catch(error){
+  console.warn('EmulatorJS no pudo cerrar limpiamente la sesión anterior:',error);
+ }
+ const oldScript=document.querySelector('script[data-emulatorjs]');
+ if(oldScript)oldScript.remove();
+ currentObjectUrl=null;
+ if(oldUrl)URL.revokeObjectURL(oldUrl);
+ currentGameFile=null;
+ currentSystem=null;
+ setSessionButtons(false);
+ if(!silent){
+  showIdlePlayer('Juego cerrado','Selecciona otro juego de la biblioteca o carga un archivo nuevo.');
+  setStatus('Jugador preparado · Sin juego');
+  document.querySelector('#file-name').textContent='Ningún archivo seleccionado';
+ }
+ return token;
+}
+function handleEmulatorExit(token){
+ if(token!==sessionId)return;
+ const oldUrl=currentObjectUrl;
+ currentObjectUrl=null;
+ if(oldUrl)URL.revokeObjectURL(oldUrl);
+ currentGameFile=null;
+ currentSystem=null;
+ setSessionButtons(false);
+ showIdlePlayer('Emulador cerrado','Puedes seleccionar otro juego cuando quieras.');
+ setStatus('Jugador preparado · Sin juego');
+ document.querySelector('#file-name').textContent='Ningún archivo seleccionado';
+}
+async function restartCurrentGame(){
+ if(!currentGameFile||!currentSystem)return;
+ const file=currentGameFile;
+ const system=currentSystem;
+ await bootGame(file,system);
+}
+async function bootGame(file,system){
  const needsThreads=system.id==='3ds';
  if(needsThreads&&(!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined')){
   setStatus('3DS necesita aislamiento de origen');
-  showPlayerMessage('Configuración necesaria para Nintendo 3DS','Este navegador o alojamiento no ofrece SharedArrayBuffer. El núcleo 3DS de EmulatorJS necesita EJS_threads y los encabezados COOP/COEP. Los demás sistemas pueden ejecutarse normalmente.');
+  showPlayerMessage('Configuración necesaria para Nintendo 3DS','Este navegador o alojamiento no ofrece SharedArrayBuffer. El núcleo Azahar necesita EJS_threads y los encabezados COOP/COEP. Los demás sistemas pueden ejecutarse normalmente.');
   document.querySelector('#control-hint').textContent='Nintendo 3DS necesita un servidor compatible con SharedArrayBuffer.';
   return;
  }
- if(currentObjectUrl)URL.revokeObjectURL(currentObjectUrl);
+ const token=await stopCurrentGame(true);
+ if(token!==sessionId)return;
+ currentGameFile=file;
+ currentSystem=system;
  currentObjectUrl=URL.createObjectURL(file);
+ setSessionButtons(true);
  setStatus('Iniciando motor…');
  document.querySelector('#control-hint').textContent='Perfil '+system.short+': cruceta táctil, botones adaptados, teclado y mando físico.';
  gameEl.innerHTML='<div id="game-container" style="width:100%;min-height:390px"></div>';
@@ -213,23 +294,23 @@ function bootGame(file,system){
   saveSavFiles:true,loadSavFiles:true,quickSave:true,quickLoad:true,
   screenshot:true,exitEmulation:true
  };
- window.EJS_ready=()=>setStatus('Emulador preparado');
- window.EJS_onGameStart=()=>setStatus('Emulador en ejecución');
- window.EJS_onExit=()=>setStatus('Emulador cerrado');
+ window.EJS_ready=()=>{if(token===sessionId)setStatus('Emulador preparado');};
+ window.EJS_onGameStart=()=>{if(token===sessionId)setStatus('Emulador en ejecución');};
+ window.EJS_onExit=()=>handleEmulatorExit(token);
  const old=document.querySelector('script[data-emulatorjs]');
  if(old)old.remove();
  const script=document.createElement('script');
  script.src='https://cdn.emulatorjs.org/stable/data/loader.js';
  script.dataset.emulatorjs='true';
  script.onerror=()=>{
+  if(token!==sessionId)return;
   setStatus('No se pudo cargar el motor');
   showPlayerMessage('Error al cargar EmulatorJS','Comprueba tu conexión y vuelve a seleccionar el juego.');
+  setSessionButtons(false);
  };
  document.body.appendChild(script);
 }
-fileInput.addEventListener('change',()=>{
- const file=fileInput.files&&fileInput.files[0];
- fileInput.value='';
+function handleGameFile(file){
  if(!file)return;
  if(file.name.toLowerCase().endsWith('.zip')){importZip(file);return;}
  const detected=detectSystemName(file.name);
@@ -240,7 +321,29 @@ fileInput.addEventListener('change',()=>{
   showPlayerMessage('Formato no reconocido','Elige un archivo compatible o importa un ZIP con juegos.');
   return;
  }
- bootGame(file,detected);
+ bootGame(file,detected).catch(error=>{
+  console.error(error);
+  setStatus('No se pudo iniciar el juego');
+  showPlayerMessage('Error al iniciar el juego',error.message||'Vuelve a intentarlo.');
+ });
+}
+gameEl.addEventListener('dragover',event=>{
+ event.preventDefault();
+ gameEl.classList.add('drag-active');
+});
+gameEl.addEventListener('dragleave',event=>{
+ if(!gameEl.contains(event.relatedTarget))gameEl.classList.remove('drag-active');
+});
+gameEl.addEventListener('drop',event=>{
+ event.preventDefault();
+ gameEl.classList.remove('drag-active');
+ const file=event.dataTransfer&&event.dataTransfer.files&&event.dataTransfer.files[0];
+ handleGameFile(file);
+});
+fileInput.addEventListener('change',()=>{
+ const file=fileInput.files&&fileInput.files[0];
+ fileInput.value='';
+ handleGameFile(file);
 });
 publishedZipButton.addEventListener('click',loadPublishedZip);
 zipInput.addEventListener('change',()=>{
