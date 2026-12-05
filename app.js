@@ -43,6 +43,7 @@ function bootGame(file,system){
  if(currentObjectUrl)URL.revokeObjectURL(currentObjectUrl);
  currentObjectUrl=URL.createObjectURL(file);
  document.querySelector('#engine-status').textContent='Iniciando motor…';
+ document.querySelector('#control-hint').textContent='Perfil de controles: '+system.short+' · Pantalla táctil y mando';
  gameEl.innerHTML='<div id="game-container" style="width:100%;min-height:390px"></div>';
  // EmulatorJS is loaded on demand; ROM bytes remain local in this browser tab.
  window.EJS_player='#game-container';
@@ -52,6 +53,10 @@ function bootGame(file,system){
  window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';
  window.EJS_startOnLoaded=true;
  window.EJS_color='#8170f4';
+ // Per-system profiles power EmulatorJS keyboard, gamepad and touchscreen controls.
+ window.EJS_controlScheme=system.id==='3ds'?'nds':system.id;
+ window.EJS_Buttons={gamepad:true,fullscreen:true,volume:true,settings:true,saveState:true,loadState:true,quickSave:true,quickLoad:true};
+ window.EJS_VirtualGamepadSettings={};
  window.EJS_onGameStart=()=>{document.querySelector('#engine-status').textContent='Emulador en ejecución';};
  window.EJS_onLoad=()=>{document.querySelector('#engine-status').textContent='Motor cargado';};
  window.EJS_ready=()=>{document.querySelector('#engine-status').textContent='Emulador preparado';};
