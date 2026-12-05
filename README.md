@@ -9,6 +9,8 @@ Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 - Game Boy y Game Boy Color
 - Game Boy Advance
 - Nintendo 64
+- Nintendo Wii (visible como pendiente; sin motor web compatible integrado)
+- Nintendo GameCube (visible como pendiente; sin motor web compatible integrado)
 - Nintendo DS
 - Nintendo 3DS (Azahar mediante EmulatorJS; requiere hilos WebAssembly y aislamiento COOP/COEP)
 
@@ -55,4 +57,4 @@ Si el navegador no expone crossOriginIsolated y SharedArrayBuffer, All-Emu detie
 
 ## Estado
 
-La interfaz, carga local, importación ZIP, búsqueda en biblioteca, controles nativos, cierre y reinicio de sesiones, arrastrar y soltar, y comprobación previa del requisito de 3DS están implementados. Aún hay que probar los juegos y los controles en navegadores y dispositivos reales. La compatibilidad depende del core, el archivo, el navegador y la potencia del dispositivo.
+La interfaz, carga local, importación ZIP, búsqueda en biblioteca, controles nativos, cierre y reinicio de sesiones, arrastrar y soltar, y comprobación previa del requisito de 3DS están implementados. Nintendo 64 ya está soportada mediante Mupen64Plus Next / Parallel-N64. Wii y GameCube se muestran como sistemas pendientes, pero no se pueden ejecutar todavía: EmulatorJS no proporciona un núcleo web Dolphin compatible. Aún hay que probar los juegos y los controles en navegadores y dispositivos reales. La compatibilidad depende del core, el archivo, el navegador y la potencia del dispositivo.
