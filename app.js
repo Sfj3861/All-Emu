@@ -5,7 +5,9 @@ const systems = [
  {id:'gba',name:'Game Boy Advance',short:'GBA',gen:'6ª generación · 2001',icon:'🔷',color:'#64a5ff',ext:['gba']},
  {id:'n64',name:'Nintendo 64',short:'N64',gen:'5ª generación · 1996',icon:'🧊',color:'#f7a85c',ext:['n64','z64']},
  {id:'nds',name:'Nintendo DS',short:'DS / DS Lite',gen:'7ª generación · 2004',icon:'📖',color:'#67d9d1',ext:['nds']},
- {id:'3ds',name:'Nintendo 3DS',short:'3DS / 2DS',gen:'8ª generación · 2011',icon:'🟥',color:'#f38da9',ext:['3ds','cci','cxi','cia','app']}
+ {id:'3ds',name:'Nintendo 3DS',short:'3DS / 2DS',gen:'8ª generación · 2011',icon:'🟥',color:'#f38da9',ext:['3ds','cci','cxi','cia','app']},
+ {id:'wii',name:'Nintendo Wii',short:'Wii',gen:'7ª generación · 2006',icon:'🤍',color:'#7dd8ed',available:false,reason:'Este motor web no incluye un núcleo compatible.'},
+ {id:'gamecube',name:'Nintendo GameCube',short:'GameCube',gen:'6ª generación · 2001',icon:'🟪',color:'#9b8cff',available:false,reason:'Este motor web no incluye un núcleo compatible.'}
 ];
 const PUBLISHED_ZIP_PATH = './games.zip';
 const MAX_ARCHIVE_BYTES = 512 * 1024 * 1024;
@@ -28,14 +30,13 @@ const closeButton = document.querySelector('#close-game');
 const archiveSearch = document.querySelector('#archive-search');
 
 function renderSystems(){
- systemsEl.innerHTML = systems.map(s=>'<button class="system-card '+(selected.id===s.id?'active':'')+'" data-id="'+s.id+'" style="--glow:'+s.color+'"><span class="system-icon">'+s.icon+'</span><strong>'+s.name+'</strong><small>'+s.short+'</small><span class="gen">'+s.gen+'</span></button>').join('');
- systemsEl.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>selectSystem(btn.dataset.id)));
+ systemsEl.innerHTML = systems.map(s=>'<button class="system-card '+(selected.id===s.id?'active':'')+(s.available===false?' unavailable':'')+'" data-id="'+s.id+'" style="--glow:'+s.color+'" '+(s.available===false?'disabled title="'+s.reason+'"':'')+'><span class="system-icon">'+s.icon+'</span><strong>'+s.name+'</strong><small>'+s.short+'</small><span class="gen">'+(s.available===false?'Motor no disponible':s.gen)+'</span></button>').join('');
+ systemsEl.querySelectorAll('button:not(:disabled)').forEach(btn=>btn.addEventListener('click',()=>selectSystem(btn.dataset.id)));
 }
 function selectSystem(id){
- selected=systems.find(s=>s.id===id)||systems[0];
- restartButton.addEventListener('click',restartCurrentGame);
-closeButton.addEventListener('click',()=>stopCurrentGame(false));
-archiveSearch.addEventListener('input',renderArchiveLibrary);
+ const next=systems.find(s=>s.id===id);
+ if(!next||next.available===false)return;
+ selected=next;
 renderSystems();
  document.querySelector('#player-title').textContent=selected.name;
  document.querySelector('#selected-system').textContent=selected.name;
@@ -346,6 +347,9 @@ fileInput.addEventListener('change',()=>{
  fileInput.value='';
  handleGameFile(file);
 });
+restartButton.addEventListener('click',restartCurrentGame);
+closeButton.addEventListener('click',()=>stopCurrentGame(false));
+archiveSearch.addEventListener('input',renderArchiveLibrary);
 publishedZipButton.addEventListener('click',loadPublishedZip);
 zipInput.addEventListener('change',()=>{
  const file=zipInput.files&&zipInput.files[0];
