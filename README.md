@@ -1,8 +1,8 @@
 # All-Emu
 
-Frontend web para cargar juegos locales y emular sistemas Nintendo clásicos desde el navegador.
+Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 
-## Sistemas incluidos en la interfaz
+## Sistemas de la interfaz
 
 - NES / Famicom
 - Super Nintendo (SNES)
@@ -10,28 +10,46 @@ Frontend web para cargar juegos locales y emular sistemas Nintendo clásicos des
 - Game Boy Advance
 - Nintendo 64
 - Nintendo DS
-- Nintendo 3DS (soporte experimental, depende del core disponible y del dispositivo)
+- Nintendo 3DS (Azahar mediante EmulatorJS; requiere hilos WebAssembly y aislamiento COOP/COEP)
+
+## Funciones
+
+- Carga de juegos individuales desde el dispositivo.
+- Importación de archivos ZIP y listado de los juegos compatibles encontrados.
+- Extracción de cada juego del ZIP solo cuando se selecciona.
+- Perfiles de controles táctiles para NES, SNES, Game Boy, GBA y N64.
+- Controles de teclado, mando físico, pantalla completa, volumen y estados mediante EmulatorJS.
+- Los archivos seleccionados se procesan localmente en el navegador.
 
 ## Ejecutar
 
-Es una web estática: abre `index.html` desde un servidor HTTP/HTTPS o activa GitHub Pages desde **Settings → Pages → Deploy from a branch → main → /(root)**.
+Es una web estática. Abre index.html desde un servidor HTTP/HTTPS o activa GitHub Pages desde Settings → Pages → Deploy from a branch → main → /(root).
 
-El motor se carga bajo demanda desde el CDN oficial de EmulatorJS. La primera carga requiere conexión a Internet. Los archivos seleccionados se mantienen en el navegador y no se envían a este repositorio.
+EmulatorJS se carga bajo demanda desde su CDN oficial. La primera carga requiere conexión a Internet. JSZip se descarga únicamente cuando se importa un ZIP.
 
-## Estado actual
+## Requisito especial de Nintendo 3DS
 
-La interfaz, selección de consola, detección por extensión y carga local están implementadas. La emulación se delega a EmulatorJS y sus cores WebAssembly. La compatibilidad real depende del core, del formato del archivo, del navegador y de la potencia del equipo. En particular, 3DS es mucho más exigente que NES o GBA y puede no funcionar en móviles modestos.
+El núcleo Azahar de EmulatorJS requiere EJS_threads = true. EmulatorJS indica que los hilos necesitan SharedArrayBuffer, disponible cuando el servidor proporciona:
 
-No se incluyen juegos, firmware ni archivos BIOS. Utiliza únicamente archivos que tengas derecho a usar.
+- Cross-Origin-Opener-Policy: same-origin
+- Cross-Origin-Embedder-Policy: require-corp
+
+Si el navegador no expone crossOriginIsolated y SharedArrayBuffer, All-Emu detiene el inicio de 3DS y muestra el motivo. Los demás sistemas no necesitan esa configuración especial.
+
+## Límites de importación ZIP
+
+- Tamaño máximo del ZIP: 512 MB.
+- Tamaño máximo de un juego extraído: 512 MB.
+- Máximo de 250 juegos listados por archivo.
+- Solo se muestran extensiones reconocidas por los sistemas incluidos.
+- No se extrae todo el archivo de golpe: cada juego se descomprime al seleccionarlo.
 
 ## Tecnologías
 
 - HTML, CSS y JavaScript sin proceso de compilación.
-- EmulatorJS (cargado desde `https://cdn.emulatorjs.org/stable/data/`).
+- EmulatorJS para la emulación.
+- JSZip para leer archivos ZIP en el navegador.
 
-## Próximos pasos
+## Estado
 
-- Probar cada core en escritorio y Android.
-- Añadir controles táctiles configurables y perfiles de mando.
-- Guardado/carga de partidas y estados, cuando el core lo permita.
-- Revisar la configuración específica de 3DS y los requisitos de aislamiento del navegador.
+La interfaz, carga local, importación ZIP, detección de extensiones, perfiles de controles y comprobación previa del requisito de 3DS están implementados. Aún hay que probar los juegos y los controles en navegadores y dispositivos reales. La compatibilidad depende del core, el archivo, el navegador y la potencia del dispositivo.
