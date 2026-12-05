@@ -279,8 +279,9 @@ async function bootGame(file,system){
  window.EJS_player='#game-container';
  window.EJS_core=system.id;
  window.EJS_gameName=file.name.replace(/\.[^.]+$/,'');
+ window.EJS_gameID=createGameId(system,file);
  window.EJS_gameUrl=currentObjectUrl;
- window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';
+ window.EJS_pathtodata=system.id==='3ds'?'https://cdn.emulatorjs.org/nightly/data/':'https://cdn.emulatorjs.org/stable/data/';
  window.EJS_startOnLoaded=true;
  window.EJS_color='#8170f4';
  window.EJS_threads=needsThreads;
