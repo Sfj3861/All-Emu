@@ -12,3 +12,5 @@
 .library-tools input:focus{border-color:var(--purple)}
 .archive-empty{grid-column:1/-1;color:var(--muted);font-size:12px;padding:12px}
 @media(max-width:760px){.library-tools{width:100%;align-items:stretch;flex-direction:column}.library-tools input{width:100%;min-width:0}.player-actions button{min-height:38px}}
+
+.system-card.unavailable{opacity:.58;cursor:not-allowed;filter:saturate(.55)}.system-card.unavailable:hover{transform:none;border-color:var(--line);box-shadow:none}.system-card.unavailable:before{content:'PRÓXIMAMENTE';position:absolute;top:13px;right:12px;z-index:2;padding:4px 7px;border-radius:6px;background:#30364b;color:#c1c8dc;font-size:8px;font-weight:800;letter-spacing:1px}.system-card.unavailable .gen{color:#e0b978}
