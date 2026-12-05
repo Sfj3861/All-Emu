@@ -147,31 +147,7 @@ async function launchArchiveEntry(index,button){
   if(button){button.disabled=false;button.classList.remove('loading');}
  }
 }
-function makeVirtualGamepad(system){
- if(system.id==='nds'||system.id==='3ds')return {};
- const controls=[
-  {type:'dpad',location:'left',left:'50%',right:'50%',joystickInput:false,inputValues:[4,5,6,7]}
- ];
- const addButton=(text,id,value,left,top,location)=>{
-  controls.push({type:'button',text,id,location:location||'right',left,top,bold:true,fontSize:18,input_value:value});
- };
- addButton('A','all-emu-a',8,58,56);
- addButton('B','all-emu-b',0,10,88);
- if(['snes','gba'].includes(system.id)){
-  addButton('X','all-emu-x',9,10,20);
-  addButton('Y','all-emu-y',1,58,0);
-  addButton('L','all-emu-l',10,8,8,'top');
-  addButton('R','all-emu-r',11,78,8,'top');
- }else if(system.id==='n64'){
-  addButton('L','all-emu-l',10,8,8,'top');
-  addButton('R','all-emu-r',11,78,8,'top');
-  addButton('Z','all-emu-z',12,10,22);
-  addButton('C','all-emu-c',13,58,0);
- }
- addButton('Select','all-emu-select',2,-5,0,'center');
- addButton('Start','all-emu-start',3,60,0,'center');
- return controls;
-}
+// An empty custom layout tells EmulatorJS to use its tested, system-specific touch layout.
 function setDefaultKeyboardControls(){
  window.EJS_defaultControls={0:{
   0:{value:'x',value2:'BUTTON_2'},
@@ -212,8 +188,8 @@ function bootGame(file,system){
  window.EJS_color='#8170f4';
  window.EJS_threads=needsThreads;
  if(system.id==='3ds')delete window.EJS_controlScheme;
- else window.EJS_controlScheme=system.id;
- window.EJS_VirtualGamepadSettings=makeVirtualGamepad(system);
+ else window.EJS_controlScheme=system.id==='3ds'?'nds':system.id;
+ window.EJS_VirtualGamepadSettings={};
  setDefaultKeyboardControls();
  window.EJS_Buttons={
   playPause:true,restart:true,mute:true,settings:true,fullscreen:true,
