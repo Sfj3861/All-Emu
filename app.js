@@ -7,6 +7,7 @@ const systems = [
  {id:'nds',name:'Nintendo DS',short:'DS / DS Lite',gen:'7ª generación · 2004',icon:'📖',color:'#67d9d1',ext:['nds']},
  {id:'3ds',name:'Nintendo 3DS',short:'3DS / 2DS',gen:'8ª generación · 2011',icon:'🟥',color:'#f38da9',ext:['3ds','cci','cxi','cia','app']}
 ];
+const PUBLISHED_ZIP_PATH = './games.zip';
 const MAX_ARCHIVE_BYTES = 512 * 1024 * 1024;
 const MAX_GAME_BYTES = 512 * 1024 * 1024;
 const MAX_ARCHIVE_GAMES = 250;
@@ -18,6 +19,7 @@ const systemsEl = document.querySelector('#systems');
 const gameEl = document.querySelector('#game');
 const fileInput = document.querySelector('#rom-file');
 const zipInput = document.querySelector('#zip-file');
+const publishedZipButton = document.querySelector('#published-zip');
 
 function renderSystems(){
  systemsEl.innerHTML = systems.map(s=>'<button class="system-card '+(selected.id===s.id?'active':'')+'" data-id="'+s.id+'" style="--glow:'+s.color+'"><span class="system-icon">'+s.icon+'</span><strong>'+s.name+'</strong><small>'+s.short+'</small><span class="gen">'+s.gen+'</span></button>').join('');
@@ -83,6 +85,20 @@ function formatBytes(bytes){
  let value=bytes,unit=0;
  while(value>=1024&&unit<units.length-1){value/=1024;unit++;}
  return value.toFixed(unit===0?0:1)+' '+units[unit];
+}
+async function loadPublishedZip(){
+ publishedZipButton.disabled=true;
+ setStatus('Cargando ZIP publicado…');
+ try{
+  const response=await fetch(PUBLISHED_ZIP_PATH,{cache:'no-store'});
+  if(!response.ok)throw new Error('No se encontró '+PUBLISHED_ZIP_PATH+' (HTTP '+response.status+').');
+  const blob=await response.blob();
+  const file=new File([blob],'games.zip',{type:'application/zip'});
+  await importZip(file);
+ }catch(error){
+  setStatus('No se pudo cargar el ZIP publicado');
+  showPlayerMessage('No se pudo cargar la biblioteca',error.message||'Comprueba que games.zip esté en la carpeta principal del sitio.');
+ }finally{publishedZipButton.disabled=false;}
 }
 async function importZip(file){
  if(file.size>MAX_ARCHIVE_BYTES){
@@ -226,6 +242,7 @@ fileInput.addEventListener('change',()=>{
  }
  bootGame(file,detected);
 });
+publishedZipButton.addEventListener('click',loadPublishedZip);
 zipInput.addEventListener('change',()=>{
  const file=zipInput.files&&zipInput.files[0];
  zipInput.value='';
