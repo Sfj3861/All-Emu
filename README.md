@@ -15,7 +15,8 @@ Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 ## Funciones
 
 - Carga de juegos individuales desde el dispositivo.
-- Importación de archivos ZIP y listado de los juegos compatibles encontrados.
+- Importación de archivos ZIP locales y listado de los juegos compatibles encontrados.
+- Carga opcional de un ZIP publicado junto a la web en la ruta games.zip.
 - Extracción de cada juego del ZIP solo cuando se selecciona.
 - Controles táctiles nativos de EmulatorJS adaptados a cada consola, incluido el stick analógico y la cruceta C de N64.
 - Controles de teclado, mando físico, pantalla completa, volumen y estados mediante EmulatorJS. DS y 3DS usan el esquema de botones compatible con sus controles principales.
@@ -25,7 +26,7 @@ Frontend web para organizar y ejecutar juegos compatibles desde el navegador.
 
 Es una web estática. Abre index.html desde un servidor HTTP/HTTPS o activa GitHub Pages desde Settings → Pages → Deploy from a branch → main → /(root).
 
-EmulatorJS se carga bajo demanda desde su CDN oficial. La primera carga requiere conexión a Internet. JSZip se descarga únicamente cuando se importa un ZIP.
+EmulatorJS se carga bajo demanda desde su CDN oficial. La primera carga requiere conexión a Internet. JSZip se descarga únicamente cuando se importa un ZIP. Para publicar una biblioteca fija, coloca el archivo con el nombre games.zip en la raíz del sitio y pulsa Cargar ZIP publicado.
 
 ## Requisito especial de Nintendo 3DS
 
